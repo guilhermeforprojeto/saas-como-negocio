@@ -1,0 +1,22 @@
+# Deploy pelo "Git Version Control" do cPanel (Files → Git Version Control).
+# O cPanel roda estas tarefas a cada push (push deployment) ou ao clicar em
+# "Deploy HEAD Commit" (pull deployment). Formato: docs.cpanel.net, "Guide to Git - Deployment".
+#
+# Troque USUARIO pelo seu usuário do cPanel e confira os caminhos no Terminal:
+#   which php      (às vezes /opt/cpanel/ea-php83/root/usr/bin/php)
+#   which composer
+# O domínio deve apontar para $DEPLOYPATH/public (cPanel → Domains → Document Root).
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/USUARIO/app
+    - export PHP=/usr/local/bin/php
+    - export COMPOSER=/usr/local/bin/composer
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/rsync -a --delete --exclude='.git' --exclude='.env' --exclude='storage/' --exclude='vendor/' ./ $DEPLOYPATH/
+    - /bin/mkdir -p $DEPLOYPATH/storage/app/public $DEPLOYPATH/storage/framework/cache $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/views $DEPLOYPATH/storage/logs
+    - cd $DEPLOYPATH && $PHP $COMPOSER install --no-dev --optimize-autoloader --no-interaction
+    - cd $DEPLOYPATH && $PHP artisan down --retry=30 || true
+    - cd $DEPLOYPATH && $PHP artisan migrate --force
+    - cd $DEPLOYPATH && $PHP artisan optimize
+    - cd $DEPLOYPATH && $PHP artisan up
