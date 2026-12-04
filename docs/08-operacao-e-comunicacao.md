@@ -38,6 +38,28 @@ Separar as duas protege a entrega dos avisos importantes: se o marketing tiver m
 - Relatório: entregues, abertos, cliques, descadastros, reclamações.
 - Campanha nunca vai para descadastrados nem para contatos externos sem consentimento próprio.
 
+## Seletor rápido de contexto
+
+Quando um usuário trabalha com **muitas empresas** dentro da conta (ex.: um escritório contábil com 200 empresas atendidas), trocar de empresa é a ação mais repetida do dia. Ela precisa ser rápida:
+
+1. **Chip no topo** com a empresa atual; clicar abre o seletor.
+2. **Busca** por nome, documento (CNPJ/CPF) ou código interno, enquanto digita.
+3. **Recentes** e **favoritas** no topo da lista.
+4. Atalho **"próxima com pendência"**: pula para a próxima empresa com algo a fazer.
+5. A empresa vai no **endereço da página**, para cada aba do navegador ficar numa empresa diferente sem misturar.
+6. **"Todas as empresas"** abre a lista completa **dentro do próprio painel**; a tela cheia fica como opção secundária.
+
+O filtro continua vindo da sessão e das permissões: o seletor só mostra empresas que aquele usuário pode ver.
+
+## Suporte em escala
+
+Com dezenas de clientes, suporte por WhatsApp pessoal não escala.
+
+1. **Central de ajuda** com artigos curtos e busca, ligada às telas (link "Ajuda" contextual).
+2. **Chamados** com categoria, prioridade e **prazo de resposta** por plano; o prazo é o que o contrato promete (SLA).
+3. **Implantação guiada**: lista de passos para o cliente novo (importar dados, convidar equipe, ligar módulos), com progresso visível para ele e para a área Operação.
+4. Chamados repetidos viram artigo na central ou correção no produto.
+
 ## Tarefas em segundo plano
 
 Envios, régua, uso contra limite, reajustes, exportações e expurgos rodam em segundo plano: com processo contínuo (fila) quando a hospedagem permite, ou por agendamento (cron) a cada minuto. Toda tarefa carrega o `tenant_id`, tem limite de tentativas e registra falhas para a área Operação.

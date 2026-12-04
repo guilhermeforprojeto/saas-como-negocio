@@ -108,7 +108,67 @@ Os mesmos registros alimentam os logs de acesso exigidos pelo Marco Civil (seç�
 
 ---
 
-## 7. Checklist
+## 7. Plano de incidente de segurança
+
+Pela LGPD (art. 48) e pela [Resolução CD/ANPD nº 15/2024](https://www.in.gov.br/en/web/dou/-/resolucao-cd/anpd-n-15-de-24-de-abril-de-2024-556243024), quem comunica o incidente à ANPD e aos titulares é o **controlador**, em até **3 dias úteis** da ciência de que o incidente atingiu dados pessoais, quando ele puder causar risco ou dano relevante. A comunicação pode ser completada em até 20 dias úteis.
+
+No SaaS, para os dados que o cliente coloca no sistema, **o controlador é o seu cliente** (seção 4). Então:
+
+1. O contrato e o DPA dizem em quanto tempo **você avisa o cliente**, sempre antes do prazo dele (ex.: 24 horas da ciência), para ele conseguir cumprir os 3 dias úteis.
+2. **Lista de ativos sensíveis por cliente**: quais dados, módulos, certificados e integrações cada cliente tem. No incidente, ela mostra quem avisar e o que foi afetado.
+3. **Modelo de comunicado** pronto: o que aconteceu, quais dados, quando, o que foi feito, o que o cliente deve fazer, contato.
+4. Registro de todo incidente, mesmo os que não precisam ser comunicados.
+5. Confirmar com advogado o prazo vigente e se você se enquadra como agente de pequeno porte.
+
+---
+
+## 8. Certificado digital de terceiros
+
+Quando o SaaS usa o certificado da empresa atendida (do cliente do seu cliente) para **consultar** dados em órgãos públicos ou, se o escopo exigir, **assinar e enviar** obrigações:
+
+1. Guarde a **autorização do titular** (procuração, termo de autorização ou contrato) **junto do certificado** no cofre, com escopo e validade.
+2. Certificado sem autorização válida não é usado; autorização vencida bloqueia o uso e avisa o cliente.
+3. O formato e o alcance da autorização: **confirmar com advogado**.
+
+---
+
+## 9. Contratos antes do primeiro pagamento
+
+Antes de o primeiro cliente pagar, tenha publicados e aceitos (aceite versionado, seção 4):
+
+| Documento | O que diz |
+| --- | --- |
+| Termos de uso | Regras de uso, pagamento, cancelamento, foro |
+| **Limite de responsabilidade** | Até quanto você responde por falha (ex.: valor pago nos últimos 12 meses); revisar com advogado |
+| DPA | Controlador × operador, incidente (seção 7), suboperadores, fim do contrato |
+| SLA simples | Disponibilidade prometida, prazo de resposta do suporte, o que acontece se falhar |
+| Lista de suboperadores | Hospedagem, e-mail, pagamento, WhatsApp, IA: quem são e onde ficam os dados |
+| Canal de segurança | Arquivo `/.well-known/security.txt` com e-mail para relatar falhas ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) |
+
+---
+
+## 10. Segurança contínua
+
+1. **Chave mestra fora do servidor** da aplicação (cofre externo) quando houver certificados de muitos clientes (seção 3).
+2. **Rotação de chaves ensaiada**: saber trocar a chave mestra e os segredos de provedores sem parar o sistema, testado em homologação.
+3. **Teste de invasão externo** antes de vender em escala e depois de mudanças grandes.
+4. **Seguro cibernético**: avaliar com corretor quando a base de clientes crescer.
+5. **Dependências auditadas**: verificação automática de bibliotecas com falha conhecida a cada publicação.
+
+---
+
+## 11. Consultas a fontes oficiais com limite
+
+Quando o SaaS consulta serviços públicos com regra de uso (ex.: distribuição de documentos fiscais da NF-e), quebrar a regra **bloqueia o CNPJ do cliente**.
+
+1. **Fila central** com ritmo por certificado e por documento; nenhuma tela consulta direto.
+2. Respeite as respostas de limite: HTTP `429` com `Retry-After`, e as regras do próprio órgão. Exemplo: na NF-e, a [Nota Técnica 2014.002](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY=) manda aguardar **1 hora** quando não há mais documentos (`cStat 137`), e consulta fora da regra recebe `cStat 656` (consumo indevido) e bloqueio de 1 hora.
+3. **Vários sistemas consultando o mesmo CNPJ dividem o limite.** Se o cliente usa outro programa para a mesma consulta, um bloqueia o outro: pergunte na implantação.
+4. Leia a nota técnica vigente antes de implementar; elas mudam de versão.
+
+---
+
+## 12. Checklist
 
 - [ ] Matriz de retenção configurada e revisada por contador/advogado.
 - [ ] XML fiscal original guardado; sem exclusão definitiva.
@@ -123,4 +183,9 @@ Os mesmos registros alimentam os logs de acesso exigidos pelo Marco Civil (seç�
 - [ ] IP vindo de cabeçalho só quando a conexão chega pelo proxy.
 - [ ] Localização aproximada por base local, com a atribuição exigida pela licença.
 - [ ] Tela "seus acessos recentes" com encerrar sessões e "Não fui eu".
+- [ ] Plano de incidente: prazo de aviso ao cliente no DPA, lista de ativos sensíveis por cliente, modelo de comunicado.
+- [ ] Autorização do titular guardada junto de cada certificado de terceiro.
+- [ ] Termos, limite de responsabilidade, DPA, SLA, suboperadores e `security.txt` publicados antes do primeiro pagamento.
+- [ ] Rotação de chaves ensaiada, teste de invasão externo, dependências auditadas.
+- [ ] Consultas a fontes oficiais por fila central, respeitando limites e notas técnicas.
 - [ ] Backup externo diário testado com restauração.

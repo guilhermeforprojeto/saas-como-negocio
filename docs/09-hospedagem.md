@@ -52,6 +52,7 @@ Mudança de hospedagem é como mudança de casa: se der errado, você precisa po
 3. **Ensaio completo:** restaurar o backup de produção na VPS, apontar a homologação para ela e rodar os testes, o teste de isolamento e um fluxo de cobrança no sandbox.
 4. **Plano de volta escrito:** como reverter o DNS, quanto tempo leva e quem decide voltar.
 5. **Janela de mudança:** reduzir o TTL do DNS dias antes, congelar deploys, último backup, migrar, trocar o DNS, atualizar as URLs de webhook nos provedores.
-6. **Observação:** manter o ambiente antigo intacto por alguns dias; só desligar quando tudo estiver estável.
+6. **Backup e restauração com metas:** backup externo **cifrado**, restauração testada, e duas metas escritas: **RPO** (quanto de dado você aceita perder, ex.: 24 horas) e **RTO** (em quanto tempo volta ao ar, ex.: 4 horas).
+7. **Observação:** manter o ambiente antigo intacto por alguns dias; só desligar quando tudo estiver estável.
 
 O mesmo roteiro (inventário, paralelo, ensaio, plano de volta) vale para qualquer mudança grande de ambiente, inclusive na máquina de desenvolvimento.

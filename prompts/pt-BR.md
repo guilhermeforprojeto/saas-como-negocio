@@ -25,3 +25,9 @@ Siga https://github.com/guilhermeforprojeto/saas-como-negocio/blob/main/docs/05-
 ```text
 Aplique o https://github.com/guilhermeforprojeto/saas-como-negocio/blob/main/COMPLIANCE.md neste sistema e me mostre o checklist marcado.
 ```
+
+## Antes de vender em escala
+
+```text
+Siga https://github.com/guilhermeforprojeto/saas-como-negocio/blob/main/docs/10-riscos-para-vender-em-escala.md: para cada risco, me diga o que este projeto já tem, o que falta e sugira dono e data.
+```

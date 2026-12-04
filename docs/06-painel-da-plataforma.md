@@ -33,7 +33,7 @@ Três ambientes visíveis para pessoas diferentes, e três instalações (local,
 
 ## Tema claro e escuro
 
-Nos três ambientes, seguindo o sistema por padrão e com escolha manual guardada por usuário. Cores por variáveis (tokens), contraste medido nos dois temas. A cor de identidade de cada ambiente e o selo continuam reconhecíveis no escuro.
+Nos três ambientes: **claro, escuro e automático** (segue o sistema), com a escolha guardada por usuário. Cores por variáveis (tokens), contraste de texto **de pelo menos 4,5:1** medido nos dois temas ([WCAG 2.2, critério 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum)). A cor de identidade de cada ambiente e o selo continuam reconhecíveis no escuro.
 
 ## Ações e auditoria
 
@@ -49,4 +49,4 @@ Nos três ambientes, seguindo o sistema por padrão e com escolha manual guardad
 
 ## Métricas
 
-MRR, churn de clientes e de receita, expansão, inadimplência, trials terminando, uso contra limite, custo e margem por cliente ([00-negocio.md](00-negocio.md)), webhooks e envios com falha.
+MRR, churn de clientes e de receita, expansão, inadimplência, testes grátis que acabam nos próximos 7 dias, uso contra limite, custo e margem por cliente ([00-negocio.md](00-negocio.md)), webhooks e envios com falha.
