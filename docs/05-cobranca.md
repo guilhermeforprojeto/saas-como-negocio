@@ -18,6 +18,28 @@ Para todos:
 3. Responda rápido e processe em segundo plano.
 4. Reembolso e contestação (chargeback) **não** mudam o acesso sozinhos: vão para revisão humana do Financeiro.
 5. Teste tudo no **sandbox** antes de produção.
+6. Ligue no painel do provedor o **e-mail de alerta de falha do webhook** (quando ele oferecer), apontando para a área Operação. Webhook parado em silêncio é cliente pagando e ficando suspenso.
+
+## Pix Automático
+
+Pagamento recorrente por Pix, criado pelo Banco Central, em funcionamento desde 16/06/2025 ([guia de implementação do Banco Central](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/guia_pix_automatico.pdf)).
+
+1. O cliente autoriza **uma vez** no app do banco dele; as cobranças seguintes saem sozinhas na data combinada.
+2. Só pode receber por Pix Automático **pessoa jurídica com CNPJ ativo** (Resolução BCB nº 402/2024, art. 11-T, que alterou o regulamento do Pix). Você contrata pelo seu banco ou provedor de pagamento.
+3. O pagador pode definir **valor máximo** e **cancelar a autorização** a qualquer momento pelo app. Por isso:
+   - Reajuste ou troca de plano acima do valor máximo pode não ser pago: avise antes e peça nova autorização.
+   - Autorização cancelada entra na régua como "forma de pagamento removida".
+4. Regras de nova tentativa e de prazos mudam com o regulamento: confirme no [regulamento do Pix](https://www.bcb.gov.br/estabilidadefinanceira/pix) e com o seu provedor.
+
+## Conciliação diária
+
+Todo dia, uma tarefa compara **o que o provedor diz que recebeu** com **o que o sistema marcou como pago**:
+
+1. Pago no provedor e não no sistema → webhook perdido: processa e alerta a Operação.
+2. Pago no sistema e não no provedor → erro grave: alerta o Financeiro na hora.
+3. Valor diferente → revisão humana.
+
+O relatório do dia fica no painel do Financeiro.
 
 ## Ciclo de vida da assinatura
 
@@ -77,6 +99,12 @@ cobranca_agora  = valor_novo  × dias_restantes / dias_do_ciclo − credito
 ## Nota fiscal do SaaS
 
 Você emite nota fiscal de serviço (NFS-e) das assinaturas. Alguns provedores emitem junto com a cobrança; senão, use o emissor da prefeitura ou o Emissor Nacional. Código de serviço e regime com o contador.
+
+## Impostos sobre a receita do SaaS
+
+Os impostos da **empresa dona do SaaS** (regime tributário, ISS do município, retenções) mudam o preço mínimo de cada plano. Some-os ao custo por cliente antes de definir preço.
+
+A Reforma Tributária do consumo ([Lei Complementar nº 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm)) cria o IBS e a CBS, com transição de 2026 a 2033, quando ISS e ICMS deixam de existir. Como isso afeta o seu regime, a nota e o preço: **confirmar com o contador**.
 
 ## Operação do dia a dia
 

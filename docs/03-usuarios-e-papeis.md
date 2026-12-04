@@ -51,6 +51,20 @@ O cliente do seu cliente acessa um **portal** separado, com login próprio:
 - Está ligado ao **módulo** que usa: se o módulo for desligado (pelo plano, por exceção ou por cancelamento), os acessos externos daquele módulo são desligados junto, sem apagar o histórico.
 - Convite por e-mail com link de uso único e validade curta.
 
+## Regras de entrada e sessão
+
+Ficam numa **tela de configuração**, por população, e não espalhadas pelo código. Ponto de partida:
+
+| Quem | Segundo passo | Sessão |
+| --- | --- | --- |
+| Equipe da plataforma | **Sempre**, a cada entrada | No máximo X horas (ex.: 8); depois entra de novo |
+| Equipe do cliente | Código por e-mail quando o navegador ficar **N dias sem entrar** (ex.: 30), contado **por navegador** | Entrada diária |
+| Contato externo | Link de uso único ou código por e-mail | Curta |
+
+1. Código **só por e-mail** no admin concentra o risco na conta de e-mail: quem invadir o e-mail entra no painel. Mantenha o **aplicativo autenticador** como opção, e de preferência obrigatório para a equipe da plataforma.
+2. Navegador "conhecido" é um registro com data da última entrada, não um cookie eterno. O usuário vê e apaga os dele na tela de acessos ([COMPLIANCE.md](../COMPLIANCE.md), seção 6).
+3. **Ligue as travas no fim do desenvolvimento.** Com segundo passo e sessão curta desde o primeiro dia, cada teste vira uma espera por código. Deixe tudo pronto e desligado em local e homologação; ligue antes do primeiro cliente real e teste uma vez com as travas ligadas.
+
 ## Modo suporte (entrar como cliente)
 
 - Só a área Operação, com **motivo escrito** e **tempo limite** (ex.: 30 minutos).

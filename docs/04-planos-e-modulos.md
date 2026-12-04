@@ -53,6 +53,28 @@ Mudar o preço ou o conteúdo de um plano cria uma **versão nova**; a antiga n�
 - **100%:** a decisão de negócio é uma destas, por limite: bloquear o novo e mostrar "faça upgrade", cobrar excedente, ou tolerar por um período e avisar.
 - Nunca um erro seco: a tela explica o limite, o uso e o que fazer.
 
+## Menus que vendem: o que o cliente vê sem ter acesso
+
+Os módulos não precisam de nome comercial para aparecer. **Todos os menus ficam visíveis**; o que muda é a tela ao clicar:
+
+| Situação do módulo para o cliente | A tela mostra |
+| --- | --- |
+| Liberado no plano ou por exceção | O módulo funcionando |
+| Liberado no catálogo, fora do plano dele | "Isso não está no seu plano." + **Tem interesse? Fale com a gente** |
+| Em desenvolvimento ou beta fechado | "Em desenvolvimento." + **Tem interesse? Fale com a gente** |
+
+1. O texto e o contato (WhatsApp, e-mail, link de agenda) são **editáveis no painel da plataforma**, por situação, sem deploy.
+2. Botão opcional **"Tenho interesse"**: com um clique vira uma oportunidade no funil comercial, com cliente, módulo e data ([07-comercial.md](07-comercial.md)). Interesse em módulo em desenvolvimento também mostra o que priorizar.
+3. Nunca mostre dado real nessa tela; nada de "prévia" do módulo com dados do cliente.
+
+## Custo variável e uso justo
+
+Alguns módulos custam a você **por uso**: armazenamento, e-mails e WhatsApp enviados, consultas a APIs pagas, processamento.
+
+1. Meça esse custo **por cliente** ([07-comercial.md](07-comercial.md), "Custo e margem por cliente").
+2. Todo plano "ilimitado" tem um **teto de uso justo** escrito no contrato (ex.: até X GB ou X envios por mês), para um cliente grande não dar prejuízo.
+3. Acima do teto: conversa comercial (plano maior, pacote extra ou excedente cobrado), nunca corte sem aviso.
+
 ## Plano sob medida
 
 Para cliente grande: um plano marcado como **privado** (não aparece na vitrine), criado a partir de um plano base, com módulos, limites e preço próprios, e com proposta e aceite registrados ([07-comercial.md](07-comercial.md)).
