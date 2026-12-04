@@ -1,8 +1,8 @@
-# COMPLIANCE.md — Conformidade legal, segurança jurídica e LGPD
+# COMPLIANCE.md: conformidade legal, segurança jurídica e LGPD
 
-Como os requisitos fiscais, civis, trabalhistas, do Marco Civil da Internet e da LGPD entram no código, no banco multi-cliente e na hospedagem de um SaaS brasileiro rodando em **cPanel**.
+Como os requisitos fiscais, civis, trabalhistas, do Marco Civil da Internet e da LGPD entram no produto, no banco multi-cliente e na operação de um SaaS brasileiro, em qualquer linguagem e hospedagem.
 
-> **Leia antes:** os prazos abaixo são o ponto de partida mais comum, não parecer jurídico. Cada atividade (contabilidade, saúde, educação, RH…) tem regras próprias. Confirme com contador e advogado e ajuste a matriz no `config` do seu sistema.
+> **Leia antes:** os prazos abaixo são o ponto de partida mais comum, não parecer jurídico. Cada atividade (contabilidade, saúde, educação, RH…) tem regras próprias. Confirme com contador e advogado e ajuste a matriz no seu sistema.
 
 Os exemplos citam um SaaS para escritórios contábeis (XMLs fiscais, certificado A1, GED de departamento pessoal) porque é o caso mais exigente. Num SaaS de outro ramo, mantenha as categorias que se aplicam e apague o resto.
 
@@ -10,7 +10,7 @@ Os exemplos citam um SaaS para escritórios contábeis (XMLs fiscais, certificad
 
 ## 1. Matriz de retenção, parametrizável
 
-Todo arquivo e registro sensível tem uma `categoria_retencao`, sempre com `tenant_id`. Os prazos ficam numa tabela ou num `config/retencao.php`, nunca espalhados pelo código.
+Todo arquivo e registro sensível tem uma `categoria_retencao`, sempre com `tenant_id`. Os prazos ficam numa tabela de configuração, nunca espalhados pelo código.
 
 | Categoria | Prazo padrão sugerido | Base | Regra técnica |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Todo arquivo e registro sensível tem uma `categoria_retencao`, sempre com `tena
 
 Com CGNAT, vários usuários compartilham o mesmo IPv4. O STJ já decidiu que provedores de aplicação devem guardar e fornecer a porta lógica de origem associada ao IP, e o regulamento do Marco Civil foi alterado em 2026 (Decreto 12.975/2026) para prever a guarda da porta quando necessária para identificar o terminal.
 
-**No cPanel:** a porta só chega ao PHP se o servidor ou o proxy a repassar (`$_SERVER['REMOTE_PORT']` atrás de proxy é a porta do proxy, não do usuário). Grave quando houver; com Cloudflare na frente, avalie com a hospedagem como obter. Registre na sua política que a porta é guardada "quando tecnicamente disponível".
+**Atrás de proxy ou CDN:** a porta que o servidor vê é a do proxy, não a do usuário. Grave a porta quando o proxy a repassar e registre na sua política que ela é guardada "quando tecnicamente disponível".
 
 ---
 
@@ -32,11 +32,11 @@ Com CGNAT, vários usuários compartilham o mesmo IPv4. O STJ já decidiu que pr
 
 Para comprovar entrega de documentos, guias e obrigações (MP 2.200-2/2001, Lei 14.063/2020 e regras de prova do CPC):
 
-1. **Só inserção:** a tabela `protocolo_eventos` tem *triggers* que impedem `UPDATE` e `DELETE`, inclusive pelo próprio sistema. SQL pronto em [`exemplos/laravel/database/sql/protocolo_append_only.sql`](exemplos/laravel/database/sql/protocolo_append_only.sql).
-   - **cPanel:** criar trigger exige o privilégio `TRIGGER` e, com log binário ligado, o MySQL pode exigir mais. Se a hospedagem recusar, a trava fica no app (model que lança exceção em update/delete) **e** numa cadeia de hashes (cada linha guarda o hash da anterior), que denuncia qualquer alteração feita direto no banco.
+1. **Só inserção:** a tabela `protocolo_eventos` tem *triggers* que impedem `UPDATE` e `DELETE`, inclusive pelo próprio sistema. Campos sugeridos em [docs/modelo-de-dados.md](docs/modelo-de-dados.md).
+   - Se o banco ou a hospedagem não permitir gatilhos, a trava fica na aplicação (erro em qualquer tentativa de alterar ou apagar) **e** numa cadeia de hashes (cada linha guarda o hash da anterior), que denuncia qualquer alteração feita direto no banco.
 2. **Integridade:** SHA-256 do arquivo exato no envio e conferência de novo no download.
 3. **Identificação:** IP, porta lógica (quando disponível) e User-Agent de cada evento.
-4. **Tempo:** gravar sempre em UTC (`DATETIME(6)` em UTC no MySQL) e guardar o fuso do evento. Servidor sincronizado por NTP é responsabilidade da hospedagem; confirme com ela.
+4. **Tempo:** gravar sempre em UTC, com precisão de microssegundos quando o banco permitir, e guardar o fuso do evento. Servidor sincronizado por NTP é responsabilidade da hospedagem; confirme com ela.
 5. **Rastreio do envio:** guardar o corpo bruto dos webhooks do provedor de e-mail ou WhatsApp (`ENVIADO`, `ENTREGUE`, `LIDO`, `BAIXADO`, `FALHOU`).
 6. **Certidão de protocolo:** exportação em PDF e JSON com dados do documento, hash, cadeia de eventos e um código de verificação.
 
@@ -44,17 +44,17 @@ Para comprovar entrega de documentos, guias e obrigações (MP 2.200-2/2001, Lei
 
 ## 3. Cofre de certificados digitais A1 (`.pfx` / `.p12`)
 
-- **Criptografia autenticada:** certificado e senha cifrados com **AES-256-GCM** (IV de 96 bits único por arquivo, tag de 128 bits) antes de gravar. Em PHP: `openssl_encrypt($dados, 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, $iv, $tag)`.
-- **Chave mestra fora do alcance:** `CERT_VAULT_MASTER_KEY` no `.env`, que fica **fora** da pasta pública e **fora** do repositório. Interface `ProvedorDeChaves` no código, para trocar depois por um cofre externo (AWS KMS, HashiCorp Vault) sem mexer no resto.
-  - **cPanel:** a chave e os dados ficam no mesmo servidor; é o limite da hospedagem compartilhada. Para certificados de muitos clientes, considere um cofre externo desde o início.
-- **Só em memória e pelo tempo mínimo:** o certificado decifrado existe só durante a assinatura ou o handshake mTLS (Portal Nacional NFS-e, prefeituras, EFD-Reinf). Em PHP, descarte a variável (`sodium_memzero()` quando possível) no `finally`.
-- **Sem extração:** não existe rota nem botão, nem para o Super Admin, que devolva o `.pfx` ou a senha. Permitido: enviar ou substituir, ler dados públicos (CNPJ titular, emissor, validade) e revogar ou excluir, com log.
+- **Criptografia autenticada:** certificado e senha cifrados com **AES-256-GCM** (IV de 96 bits único por arquivo, tag de 128 bits) antes de gravar. Use a biblioteca criptográfica padrão da sua linguagem; nunca implemente o algoritmo à mão.
+- **Chave mestra fora do alcance:** a chave fica numa variável de ambiente ou cofre, **fora** da pasta pública e **fora** do repositório. Um ponto único no código busca a chave (um "provedor de chaves"), para trocar depois por um cofre externo (AWS KMS, HashiCorp Vault) sem mexer no resto.
+  - Em hospedagem compartilhada, chave e dados ficam no mesmo servidor. Para certificados de muitos clientes, use um cofre externo (KMS, Vault) desde o início.
+- **Só em memória e pelo tempo mínimo:** o certificado decifrado existe só durante a assinatura ou o handshake mTLS (Portal Nacional NFS-e, prefeituras, EFD-Reinf). Descarte a cópia em memória no fim da operação, inclusive quando der erro.
+- **Sem extração:** não existe rota nem botão, nem para a equipe da plataforma, que devolva o `.pfx` ou a senha. Permitido: enviar ou substituir, ler dados públicos (CNPJ titular, emissor, validade) e revogar ou excluir, com log.
 
 ---
 
 ## 4. LGPD multi-cliente e papéis
 
-- **Isolamento:** toda consulta filtra por `tenant_id` pelo *global scope* ([`docs/03-multi-tenant.md`](docs/03-multi-tenant.md)). O MySQL não tem Row-Level Security; por isso os **testes de isolamento** são obrigatórios antes de cada deploy.
+- **Isolamento:** toda consulta filtra por `tenant_id` automaticamente ([docs/02-multi-cliente.md](docs/02-multi-cliente.md)), com Row-Level Security no PostgreSQL ou filtro global na camada de dados. Os **testes de isolamento** rodam antes de cada deploy.
 - **Quem é quem na LGPD:**
   - **Seu cliente** (a empresa assinante) é **controlador** dos dados que ele coloca no sistema (clientes dele, colaboradores, sócios).
   - **Você** (o SaaS) é **operador** desses dados e **controlador** só dos dados cadastrais e de cobrança do próprio assinante.
@@ -69,11 +69,11 @@ Para comprovar entrega de documentos, guias e obrigações (MP 2.200-2/2001, Lei
 
 1. **Cancelamento → `quarentena` (padrão 60 dias):**
    - Para importações automáticas, novos envios e disparos.
-   - Mantém leitura e libera o botão **Exportar tudo** para o admin do cliente e para o Super Admin.
-2. **Pacote de portabilidade** (job agendado pelo cron, tabela `exportacoes_tenant`):
+   - Mantém leitura e libera o botão **Exportar tudo** para o dono do cliente e para a área Operação da plataforma.
+2. **Pacote de portabilidade** (tarefa em segundo plano, tabela `exportacoes_tenant`):
    - Arquivo compactado organizado por tipo (ex.: `/xmls/{cnpj}/{ano-mes}/`, `/documentos/{empresa}/{departamento}/`, `/protocolos/certidoes/`, `/cadastros/` em JSON/CSV) com manifesto `checksums.sha256`.
    - Log de quem gerou e quem baixou.
-   - **cPanel:** pacotes grandes estouram tempo de execução e espaço; gere em partes pelo cron e guarde o pacote em storage externo com link temporário.
+   - Pacotes grandes: gere em partes e guarde em armazenamento externo com link temporário.
 3. **Expurgo definitivo (`expurgada`):**
    - Só depois do fim da quarentena **e** com `legal_hold = false`.
    - Apaga arquivos e registros do `tenant_id`, preservando o que **você** é obrigado a guardar sobre o próprio assinante (notas fiscais que você emitiu, faturas, contratos, logs legais).
@@ -81,16 +81,30 @@ Para comprovar entrega de documentos, guias e obrigações (MP 2.200-2/2001, Lei
 
 ---
 
-## 6. O que muda por ser cPanel
+## 6. IP, localização e acessos
 
-| Requisito | Em infraestrutura própria | No cPanel |
-| --- | --- | --- |
-| Arquivos imutáveis (WORM / Object Lock) | Storage com Object Lock | O disco do cPanel não tem. Envie arquivos fiscais para storage externo com bloqueio (S3, Cloudflare R2, Backblaze B2) ou mantenha bloqueio lógico + backup externo diário |
-| Isolamento no banco | Postgres com RLS | MySQL sem RLS: *global scope* + testes obrigatórios |
-| Worker de exportação/expurgo | Processo contínuo | Cron por minuto + `schedule:run` + fila `database` |
-| Cofre de chaves | KMS / Vault | `.env` fora da pasta pública; interface pronta para cofre externo |
-| Relógio | NTP próprio | NTP da hospedagem: confirme com o suporte |
-| Logs de acesso por 13 meses | Storage de logs | Tabela própria (os logs do servidor no cPanel giram em dias) |
+### De onde vem o IP do usuário
+
+- **Confie no cabeçalho de IP só quando a requisição vem pelo seu proxy.** Cabeçalhos como `X-Forwarded-For` ou `CF-Connecting-IP` podem ser inventados por qualquer um. Use-os apenas se a conexão chegou do endereço do seu proxy ou CDN (lista de faixas publicada pelo fornecedor); caso contrário, use o IP da própria conexão.
+- No `X-Forwarded-For`, o IP do usuário é o último endereço que **não** é de um proxy seu, lendo da direita para a esquerda; nunca simplesmente o primeiro da lista.
+- Teste: uma requisição direta ao servidor, com `X-Forwarded-For` falso, tem de ser registrada com o IP real da conexão.
+
+### Localização aproximada sem enviar o IP a terceiros
+
+- Use uma **base de IP instalada no próprio servidor** e consulte localmente. Nada de API externa recebendo o IP de cada login.
+- Opção gratuita: **DB-IP Lite** (país e cidade), em MMDB ou CSV, atualizada todo mês, licença CC BY 4.0, que **exige atribuição** ("IP Geolocation by DB-IP", com link) na política de privacidade ou na tela que mostra a localização. O GeoLite2 da MaxMind é alternativa, com conta e licença próprias.
+- Atualize a base todo mês por uma tarefa agendada.
+- A localização é **aproximada** (cidade, às vezes só o país) e serve para o usuário reconhecer o acesso, não como prova.
+
+### Tela "seus acessos recentes"
+
+Para cada usuário, na área dele:
+- Data e hora (no fuso do usuário), cidade aproximada e país, dispositivo e navegador, e se deu certo ou não.
+- Sessões ativas, com botão para encerrar cada uma.
+- Botão **"Não fui eu"**: encerra todas as sessões, pede troca de senha e gera notificação crítica.
+- Login de país ou dispositivo novo dispara aviso crítico ([docs/08-operacao-e-comunicacao.md](docs/08-operacao-e-comunicacao.md)).
+
+Os mesmos registros alimentam os logs de acesso exigidos pelo Marco Civil (seção 1).
 
 ---
 
@@ -106,4 +120,7 @@ Para comprovar entrega de documentos, guias e obrigações (MP 2.200-2/2001, Lei
 - [ ] Papéis para dados sensíveis, com log de leitura.
 - [ ] Nada de dado de cliente em IA de terceiros sem contrato.
 - [ ] Fluxo de cancelamento → quarentena → exportação → expurgo com `legal_hold`.
+- [ ] IP vindo de cabeçalho só quando a conexão chega pelo proxy.
+- [ ] Localização aproximada por base local, com a atribuição exigida pela licença.
+- [ ] Tela "seus acessos recentes" com encerrar sessões e "Não fui eu".
 - [ ] Backup externo diário testado com restauração.

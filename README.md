@@ -1,82 +1,76 @@
-<p align="center"><img src="cover.png" alt="SaaS no cPanel" width="100%"></p>
+<p align="center"><img src="cover.png" alt="SaaS como negócio" width="100%"></p>
 
-# SaaS no cPanel
+# SaaS como negócio
 
-**Transforme o seu sistema em SaaS rodando numa hospedagem cPanel comum, sem Docker.** Cada empresa com os próprios dados (`tenant_id`), login, planos, cobrança por Pix, boleto ou cartão que libera o acesso sozinha depois do pagamento, painel de Super Admin e LGPD.
+**O que um sistema precisa ter para virar um produto por assinatura de verdade**, em qualquer linguagem e hospedagem: o negócio por trás, clientes isolados, papéis por área, módulos e planos com versão e exceção, cobrança com régua e reajuste, painel da plataforma, comercial, comunicação que chega e conformidade com a LGPD e o Marco Civil. A IA segue as fases com você, no sistema que você já tem.
 
 🇺🇸 [Read in English](README.en.md)
 
+> Antes este repositório se chamava `saas-no-cpanel` e trazia código Laravel para hospedagem cPanel. Agora ele trata do SaaS como negócio, sem amarrar linguagem; o cPanel virou uma opção de hospedagem, com lições reais, em [docs/09-hospedagem.md](docs/09-hospedagem.md).
+
 ## Como usar
 
-Abra o seu projeto no Claude Code, Cursor ou Codex e diga:
+Abra o seu projeto no Claude Code, Cursor, Codex ou outra IA de código e diga:
 
 ```text
-Transforme este sistema em SaaS rodando no meu cPanel, sem Docker, seguindo https://github.com/guilhermeforprojeto/saas-no-cpanel
+Transforme este sistema em SaaS seguindo https://github.com/guilhermeforprojeto/saas-como-negocio
 ```
 
-A IA segue o [AGENTS.md](AGENTS.md): 10 fases, uma de cada vez, esperando o seu "ok".
+Projeto já avançado? Peça a comparação primeiro:
+
+```text
+Siga https://github.com/guilhermeforprojeto/saas-como-negocio: me diga, fase por fase, o que este projeto já tem e o que falta.
+```
 
 ### Ou instale a skill (Claude Code)
 
 ```bash
-git clone https://github.com/guilhermeforprojeto/saas-no-cpanel
-cd saas-no-cpanel
+git clone https://github.com/guilhermeforprojeto/saas-como-negocio
+cd saas-como-negocio
 bash instalar.sh          # Windows: powershell -ExecutionPolicy Bypass -File instalar.ps1
 ```
 
 Depois, no projeto: `/transformar-em-saas`.
 
-## O que vem junto
+## As fases
 
-| Fase | O que a IA faz |
-| --- | --- |
-| 0 Diagnóstico | Confere o sistema e o cPanel (PHP, MySQL, cron, Terminal) |
-| 1 Clientes | `tenant_id` em toda tabela, sem perder dado, com teste de isolamento |
-| 2 Usuários | Dono, admin e membro; cadastro de empresa nova; convite |
-| 3 Planos | Recursos e limites por plano; tela de "faça upgrade" |
-| 4 Cobrança | Asaas, Mercado Pago ou Stripe com webhook validado |
-| 5 Super Admin | Painel `/admin` com seus clientes, planos e auditoria |
-| 6 Operação | Trial, inadimplência, carência, cancelamento, reembolso |
-| 7 Conformidade | LGPD, retenção fiscal, logs com IP e porta, exportação e expurgo |
-| 8 Deploy | Git do cPanel, cron, backup, homologação |
-| 9 Segurança | Revisão com [seguranca-com-ia](https://github.com/guilhermeforprojeto/seguranca-com-ia) |
+| # | Fase | O que entra |
+| --- | --- | --- |
+| 0 | [Negócio](docs/00-negocio.md) | Quem paga, modelo de cobrança, contrato, métricas, custo e margem por cliente |
+| 1 | [Diagnóstico](docs/01-diagnostico.md) | Stack, banco (versão com suporte), hospedagem, ambientes, backup |
+| 2 | [Multi-cliente](docs/02-multi-cliente.md) | `tenant_id`, filtro automático, teste de isolamento |
+| 3 | [Usuários e papéis](docs/03-usuarios-e-papeis.md) | Equipe da plataforma por área, perfis dentro de "membro", contato externo, modo suporte |
+| 4 | [Planos e módulos](docs/04-planos-e-modulos.md) | Catálogo no banco, plano versionado, exceção por cliente, preço negociado com validade, aviso em 80% |
+| 5 | [Cobrança](docs/05-cobranca.md) | Webhooks, ciclo de vida, régua, reajuste anual, troca proporcional |
+| 6 | [Painel da plataforma](docs/06-painel-da-plataforma.md) | Chave de área, identidade por ambiente, selo da instalação, tema claro e escuro, auditoria |
+| 7 | [Comercial](docs/07-comercial.md) | Funil, proposta com aceite online, indicação, risco de cancelamento |
+| 8 | [Operação e comunicação](docs/08-operacao-e-comunicacao.md) | Central de notificações, serviço × marketing, SPF/DKIM/DMARC, WhatsApp oficial |
+| 9 | [Conformidade](COMPLIANCE.md) | Retenção, protocolo, certificados, LGPD, IP e acessos |
+| 10 | [Hospedagem](docs/09-hospedagem.md) | Ambientes, backup, conta compartilhada, lições do cPanel, ida para VPS |
+| 11 | Segurança | Revisão com [seguranca-com-ia](https://github.com/guilhermeforprojeto/seguranca-com-ia) |
 
-## Por que Laravel
+Tabelas sugeridas para tudo isso: [docs/modelo-de-dados.md](docs/modelo-de-dados.md).
 
-Os boilerplates famosos de SaaS usam Postgres, MongoDB, Node rodando o tempo todo ou Docker: nenhum roda num cPanel comum. PHP e MySQL estão em todo cPanel, e o cron faz o papel do worker. Comparação completa em [docs/boilerplates-e-skills.md](docs/boilerplates-e-skills.md). Se o seu sistema for em outra linguagem, o roteiro vale do mesmo jeito.
+## O que é decisão sua
 
-## Documentação
-
-1. [Diagnóstico](docs/01-diagnostico.md)
-2. [Arquitetura](docs/02-arquitetura.md)
-3. [Multi-tenant](docs/03-multi-tenant.md)
-4. [Planos e cobrança](docs/04-planos-e-cobranca.md)
-5. [Super Admin](docs/05-super-admin.md)
-6. [Deploy no cPanel](docs/06-deploy-cpanel.md)
-7. [Conformidade legal e LGPD](COMPLIANCE.md)
-
-## Exemplos em Laravel
-
-Em [exemplos/laravel/](exemplos/laravel/): isolamento por `tenant_id` que falha fechado, migration que converte o sistema atual sem perder dados, middleware de cliente e de plano, webhook do Asaas idempotente, tabela de protocolo que não aceita edição, teste de isolamento, `.cpanel.yml` e cron.
-
-> **Exemplos para adaptar.** A sintaxe de todos os arquivos PHP foi conferida (`php -l`), mas eles não foram rodados dentro de um projeto Laravel. Depois de copiar para o seu projeto, rode `php artisan test`.
+Preço, desconto, índice de reajuste, régua de cobrança, carência, conteúdo dos planos, contrato e política de cancelamento. A IA monta as telas e as regras e propõe valores; você aprova.
 
 ## Aviso
 
-Isto não é consultoria jurídica nem contábil. Prazos de retenção e bases legais do [COMPLIANCE.md](COMPLIANCE.md) precisam ser confirmados com o seu contador e o seu advogado.
+Não é consultoria jurídica, contábil nem financeira. Prazos de retenção, reajuste e contratos precisam ser confirmados com o seu contador e o seu advogado.
 
 ## Créditos e referências
 
-- [borghei/Claude-Skills](https://github.com/borghei/Claude-Skills) (`saas-scaffolder`), [davila7/claude-code-templates](https://github.com/davila7/claude-code-templates) (`saas-multi-tenant`), [affaan-m/ECC](https://github.com/affaan-m/ECC) (`customer-billing-ops`)
-- [wasp-lang/open-saas](https://github.com/wasp-lang/open-saas), [ixartz/SaaS-Boilerplate](https://github.com/ixartz/SaaS-Boilerplate), [metavert-io/lastsaas](https://github.com/metavert-io/lastsaas)
-- Documentação oficial de [Laravel](https://laravel.com/docs), [Filament](https://filamentphp.com/docs), [Asaas](https://docs.asaas.com), [Mercado Pago](https://www.mercadopago.com.br/developers) e [cPanel](https://docs.cpanel.net)
+- Skills: [borghei/Claude-Skills](https://github.com/borghei/Claude-Skills) (`saas-scaffolder`), [davila7/claude-code-templates](https://github.com/davila7/claude-code-templates) (`saas-multi-tenant`), [affaan-m/ECC](https://github.com/affaan-m/ECC) (`customer-billing-ops`)
+- Boilerplates: [wasp-lang/open-saas](https://github.com/wasp-lang/open-saas), [ixartz/SaaS-Boilerplate](https://github.com/ixartz/SaaS-Boilerplate), [metavert-io/lastsaas](https://github.com/metavert-io/lastsaas)
+- Comparação em [docs/boilerplates-e-skills.md](docs/boilerplates-e-skills.md)
 
 ## Outros repositórios da série
 
 - [seguranca-com-ia](https://github.com/guilhermeforprojeto/seguranca-com-ia): revisão de segurança antes de abrir para clientes
+- [design-sem-cara-de-ia](https://github.com/guilhermeforprojeto/design-sem-cara-de-ia): o design do painel e do site
 - [valide-antes-de-programar](https://github.com/guilhermeforprojeto/valide-antes-de-programar): validar a ideia antes de construir
-- [design-para-sistema-web](https://github.com/guilhermeforprojeto/design-para-sistema-web): painel limpo e consistente
-- [auto-update-pronto](https://github.com/guilhermeforprojeto/auto-update-pronto): atualização automática de apps
+- [kit-economia-de-tokens](https://github.com/guilhermeforprojeto/kit-economia-de-tokens): agente de código mais barato
 
 ## Licença
 

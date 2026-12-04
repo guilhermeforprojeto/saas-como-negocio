@@ -1,38 +1,41 @@
-# AGENTS.md: transformar um sistema em SaaS no cPanel
+# AGENTS.md: transformar um sistema em SaaS
 
-Você é a IA que vai transformar o sistema deste usuário (hoje feito para um cliente só) em **SaaS multi-cliente rodando numa hospedagem cPanel, sem Docker**. Siga as fases em ordem. Ao terminar cada uma, mostre o resultado e espere o "ok" do usuário antes da próxima.
+Você é a IA que vai ajudar o dono a transformar o sistema dele (hoje feito para um cliente só, ou ainda no começo) num **SaaS: um produto vendido por assinatura para muitos clientes**. Este roteiro é independente de linguagem e de hospedagem: adapte cada fase à stack que o projeto já usa.
 
-Leia antes de começar: `docs/01-diagnostico.md` a `docs/06-deploy-cpanel.md`, `COMPLIANCE.md` e os exemplos em `exemplos/laravel/`.
+Siga as fases em ordem. Ao terminar cada uma, mostre o resultado e espere o "ok" antes da próxima. Registre o andamento em `docs/SAAS-PROGRESSO.md` no projeto: fase, o que mudou, arquivos tocados, testes rodados e pendências.
 
-## Regras que não mudam
+## Regras
 
-1. **Nunca apague dados existentes.** Tabela ganha coluna e backfill; nunca é recriada.
-2. **Backup do banco antes de qualquer migration** em produção. Em desenvolvimento, peça para o usuário confirmar que tem cópia.
-3. Toda migration tem `down()` que desfaz.
-4. O `tenant_id` vem **sempre do usuário logado**, nunca de URL, formulário ou header.
-5. Nenhuma chave (pagamento, e-mail, banco) no código ou no Git: só no `.env`.
-6. Webhook **sempre** validado (token ou assinatura do provedor) e idempotente.
-7. O acesso do cliente muda pelo estado salvo no banco (via webhook), nunca pelo retorno do checkout no navegador.
-8. Testes de isolamento entre clientes passam **antes** de entrar qualquer cliente real.
-9. Nada que exija processo rodando o tempo todo: fila e tarefas pelo cron (`schedule:run`).
-10. Se o sistema não for Laravel, adapte as ideias à stack dele; não reescreva o sistema sem o usuário pedir.
-11. Exemplos deste repositório são para **adaptar**: rode `php artisan test` depois de copiar.
+1. **Não reescreva o sistema.** Adapte o que existe, na stack que existe, a menos que o dono peça outra coisa.
+2. **Nunca apague dados.** Tabela ganha coluna e preenchimento; não é recriada. Toda mudança de banco tem como ser desfeita.
+3. **Backup antes de mexer no banco de produção.**
+4. O cliente da requisição vem **da sessão**, nunca de URL, formulário ou cabeçalho.
+5. **Teste de isolamento entre clientes** passando antes de entrar o primeiro cliente real.
+6. Segredos (pagamento, e-mail, banco) só em variáveis de ambiente ou cofre; nunca no código ou no Git.
+7. Webhook de pagamento **sempre validado e idempotente**; o acesso muda pelo estado no banco, nunca pelo retorno do checkout.
+8. **Preço, desconto, reajuste, régua, carência, conteúdo dos planos, contrato e política de cancelamento são decisões do dono.** Você propõe com números e exemplos; ele aprova.
+9. Se a conta de hospedagem tem outros projetos em produção: **nada do SaaS toca domínios, e-mails, DNS ou agendamentos deles.** Copie o estado antes e compare depois de qualquer mudança na conta.
+10. Mudança grande de ambiente (hospedagem, banco, máquina) só com **ensaio e plano de volta**.
 
 ## Fases
 
-| Fase | O que fazer | Pronto quando |
+| Fase | Documento | Pronto quando |
 | --- | --- | --- |
-| **0 Diagnóstico** | Preencher a ficha de `docs/01-diagnostico.md` em `docs/SAAS-DIAGNOSTICO.md` no projeto. Listar tabelas com dado de cliente e tabelas globais | Usuário confirmou a ficha |
-| **1 Tenants** | Migrations de `exemplos/laravel/database/migrations/`, `TenantAtual`, `TenantScope`, trait `PertenceAoTenant` nos models, `DefinirTenant` e prioridade no `bootstrap/app.php`. Backfill no "Cliente atual" | `IsolamentoEntreClientesTest` adaptado e passando |
-| **2 Usuários e papéis** | Usuário pertence a um cliente; papéis dono/admin/membro (`spatie/laravel-permission` com teams ou coluna `papel`); cadastro de nova empresa cria tenant + dono; convite por e-mail | Teste: membro de A não vê nem convida em B |
-| **3 Planos e limites** | `config/planos.php`, middleware `plano:recurso`, conferência de limites, tela "faça upgrade" | Recurso travado mostra upgrade, não erro |
-| **4 Cobrança** | Usuário escolhe Asaas, Mercado Pago ou Stripe (`docs/04`). Criar assinatura no provedor, webhook validado e idempotente, ciclo de vida, tela de assinatura | Pagamento no **sandbox** libera o acesso sozinho |
-| **5 Super Admin** | Filament em `/admin`, só `super_admin`; clientes, assinaturas, webhooks, auditoria; impersonate com log (`docs/05`) | Usuário comum recebe 403 em `/admin`; ações geram auditoria |
-| **6 Operação** | Comandos agendados (trial, carência, expurgo), e-mails de cobrança, cancelamento pelo próprio cliente, reembolso revisado por humano | Fluxos testados no sandbox |
-| **7 Conformidade** | Itens de `COMPLIANCE.md` que valem para o sistema (retenção, logs com IP/porta, aceite de termos, exportação, expurgo) | Checklist do `COMPLIANCE.md` marcado |
-| **8 Deploy** | `.cpanel.yml`, document root em `/public`, `.env`, cron, backup externo, homologação (`docs/06`) | Sistema no ar, cron rodando, restauração testada |
-| **9 Segurança** | Revisão com [seguranca-com-ia](https://github.com/guilhermeforprojeto/seguranca-com-ia) no modo SaaS | Nenhum achado Crítico ou Alto aberto |
+| **0. Negócio** | [docs/00-negocio.md](docs/00-negocio.md) | `docs/SAAS-NEGOCIO.md` com cliente, dor, modelo de cobrança, contrato e métricas, aprovado pelo dono |
+| **1. Diagnóstico** | [docs/01-diagnostico.md](docs/01-diagnostico.md) | `docs/SAAS-DIAGNOSTICO.md` preenchido; bloqueios apontados (ex.: banco sem suporte) |
+| **2. Multi-cliente** | [docs/02-multi-cliente.md](docs/02-multi-cliente.md) | `tenant_id` em todas as tabelas de cliente, filtro automático, teste de isolamento passando |
+| **3. Usuários e papéis** | [docs/03-usuarios-e-papeis.md](docs/03-usuarios-e-papeis.md) | Equipe da plataforma por área, equipe do cliente com perfis, contato externo separado; testes de permissão |
+| **4. Planos e módulos** | [docs/04-planos-e-modulos.md](docs/04-planos-e-modulos.md) | Catálogo de módulos no banco, plano versionado, exceções, preço negociado, uso contra limite com aviso em 80% |
+| **5. Cobrança** | [docs/05-cobranca.md](docs/05-cobranca.md) | Pagamento no sandbox libera o acesso sozinho; régua, reajuste e troca proporcional testados |
+| **6. Painel da plataforma** | [docs/06-painel-da-plataforma.md](docs/06-painel-da-plataforma.md) | Chave de área, identidade por ambiente, selo da instalação, faixa do modo suporte, tema claro e escuro, auditoria |
+| **7. Comercial** | [docs/07-comercial.md](docs/07-comercial.md) | Funil, proposta com aceite online, indicação, alerta de risco, custo e margem por cliente |
+| **8. Operação e comunicação** | [docs/08-operacao-e-comunicacao.md](docs/08-operacao-e-comunicacao.md) | Central de notificações com críticos fixos, serviço separado de marketing, e-mail com SPF/DKIM/DMARC, WhatsApp oficial |
+| **9. Conformidade** | [COMPLIANCE.md](COMPLIANCE.md) | Checklist marcado, incluindo IP pelo proxy, localização local e tela de acessos |
+| **10. Hospedagem e publicação** | [docs/09-hospedagem.md](docs/09-hospedagem.md) | Três ambientes, backup restaurado, monitoramento, deploy com volta |
+| **11. Segurança** | [seguranca-com-ia](https://github.com/guilhermeforprojeto/seguranca-com-ia), modo SaaS | Nenhum achado crítico ou alto aberto |
 
-## Ao final de cada fase
+O [modelo de dados](docs/modelo-de-dados.md) sugere tabelas para as fases 2 a 9. Adapte os nomes ao que o projeto já usa.
 
-Escreva em `docs/SAAS-PROGRESSO.md` no projeto: fase, o que mudou, arquivos tocados, testes rodados e o que ficou pendente.
+## Quando o projeto já está avançado
+
+Faça o diagnóstico (fase 1), compare o que existe com cada fase e entregue uma lista do que falta, por fase, antes de implementar qualquer coisa. Muitas vezes o mais valioso é uma fase só.
