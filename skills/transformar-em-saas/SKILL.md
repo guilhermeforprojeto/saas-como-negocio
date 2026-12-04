@@ -1,34 +1,34 @@
 ---
 name: transformar-em-saas
-description: Transforma um sistema que atende um cliente só em SaaS multi-cliente rodando em hospedagem cPanel, sem Docker. Use quando o usuário pedir para virar SaaS, multi-tenant, multi-empresa, cobrar assinatura, planos, Super Admin ou rodar no cPanel. Fases com tenant_id, planos, cobrança (Asaas, Mercado Pago, Stripe) com webhook, Super Admin, LGPD e deploy por cron.
+description: Transforma um sistema em SaaS como negócio, em qualquer linguagem e hospedagem. Use quando pedirem para virar SaaS, multi-cliente, multi-empresa, cobrar assinatura, planos e módulos, painel da plataforma, régua de cobrança, reajuste, comercial ou conformidade (LGPD, Marco Civil). Fases de negócio, isolamento por tenant_id, papéis, planos versionados, cobrança com webhook, painel por área, comunicação e hospedagem.
 ---
 
-# Transformar em SaaS (cPanel, sem Docker)
+# Transformar em SaaS
 
-Referência completa: https://github.com/guilhermeforprojeto/saas-no-cpanel (AGENTS.md, docs/, exemplos/laravel/, COMPLIANCE.md). Se não tiver acesso à internet, use o que está abaixo.
+Referência completa: https://github.com/guilhermeforprojeto/saas-como-negocio (AGENTS.md, docs/, COMPLIANCE.md). Sem internet, siga este resumo.
 
 ## Regras
 
-1. Nunca apagar dados: tabela ganha `tenant_id` com backfill, nunca é recriada. Backup antes de migrar produção. Migrations reversíveis.
-2. `tenant_id` sempre do usuário logado. Nunca de URL, formulário ou header.
-3. Isolamento por *global scope* que **falha fechado** (sem cliente definido = consulta vazia). MySQL não tem RLS: testes de isolamento obrigatórios antes de cliente real.
-4. O middleware que define o cliente roda **antes** do route model binding (no Laravel: `prependToPriorityList(before: SubstituteBindings::class, prepend: DefinirTenant::class)`).
-5. Chaves só no `.env`. Webhook sempre validado e idempotente (tabela com único `provedor + evento_id`).
-6. Acesso muda pelo estado no banco atualizado pelo webhook, nunca pelo retorno do checkout.
-7. Sem processo contínuo: fila `database` + cron a cada minuto com `schedule:run` e `queue:work --stop-when-empty`.
-8. Mostrar o resultado e esperar "ok" ao fim de cada fase. Registrar em `docs/SAAS-PROGRESSO.md`.
+- Adapte o sistema que existe, na stack dele. Não apague dados; mudanças de banco reversíveis; backup antes de produção.
+- Cliente da requisição vem da sessão. Filtro automático por `tenant_id` (RLS no PostgreSQL ou filtro global na camada de dados), falha fechada, teste de isolamento antes de cliente real.
+- Webhook validado e idempotente; acesso pelo estado no banco.
+- Preço, desconto, reajuste, régua, carência e planos são decisões do dono: proponha, ele aprova.
+- Conta compartilhada: nada toca domínios, e-mails, DNS ou agendamentos de outros projetos.
+- Mostre o resultado e espere "ok" a cada fase; registre em `docs/SAAS-PROGRESSO.md`.
 
 ## Fases
 
-0. **Diagnóstico:** stack, PHP e MySQL do cPanel, cron, Terminal, Composer, tabelas com dado de cliente vs. globais → `docs/SAAS-DIAGNOSTICO.md`.
-1. **Tenants:** tabela `tenants`, `tenant_id` + índice + FK nas tabelas de cliente, backfill no "Cliente atual", trait nos models, middleware. Teste de isolamento passando.
-2. **Usuários e papéis:** dono/admin/membro, cadastro de empresa nova, convite.
-3. **Planos e limites:** `config/planos.php`, middleware `plano:recurso`, tela de upgrade.
-4. **Cobrança:** Asaas (header `asaas-access-token`, comparar com `hash_equals`), Mercado Pago (`x-signature` + `x-request-id`) ou Stripe (`Stripe-Signature`). Ciclo: trial → ativa → inadimplente (carência) → suspensa → cancelada → quarentena → expurgada. Reembolso e chargeback vão para revisão humana. Testar no sandbox.
-5. **Super Admin:** Filament em `/admin`, só `super_admin`; impersonate com motivo e auditoria.
-6. **Operação:** comandos agendados de trial, carência e expurgo; e-mails; cancelamento pelo cliente.
-7. **Conformidade:** retenção (fiscal 6 anos; protocolo 10; logs de acesso ≥ 6 meses com IP e porta), aceite de termos versionado, exportação, expurgo sem `legal_hold`. Confirmar prazos com contador e advogado.
-8. **Deploy:** `.cpanel.yml`, document root em `/public`, `.env`, cron, backup externo, homologação.
-9. **Segurança:** revisão com https://github.com/guilhermeforprojeto/seguranca-com-ia no modo SaaS.
+0. **Negócio:** cliente, dor, modelo de cobrança (módulo, assento, uso, pacote), contrato, métricas (MRR, churn, inadimplência, custo e margem por cliente).
+1. **Diagnóstico:** stack, banco e versão (sem suporte = bloqueio), tabelas de cliente e globais, tarefas, hospedagem, ambientes, backup.
+2. **Multi-cliente:** `tenant_id` + backfill + filtro automático + teste de isolamento.
+3. **Papéis:** equipe da plataforma por área (operação, financeiro, comercial, marketing, sistema) com 2FA; dono, administrador e membro com perfis (só consulta, opera, analisa e libera); contato externo em portal separado, desligado junto com o módulo; modo suporte com motivo e tempo.
+4. **Planos e módulos:** catálogo no banco (situação e "à venda"), plano versionado (quem assina mantém o valor até renovar; mostrar impacto antes de salvar), exceção por cliente (seguir, liberar, bloquear), preço negociado com validade, uso contra limite com aviso em 80%, plano sob medida.
+5. **Cobrança:** Asaas (`asaas-access-token`), Mercado Pago (`x-signature`), Stripe (`Stripe-Signature`); ciclo trial → ativa → inadimplente → suspensa → cancelada → quarentena → expurgada; régua automática; reajuste anual por índice (só contratos de 1 ano ou mais) com aviso 30 dias antes; troca de plano proporcional (upgrade na hora, downgrade na renovação).
+6. **Painel da plataforma:** chave de área perto do Sair; identidade por ambiente (cor, nome, título da aba), selo local/homologação, faixa do modo suporte com tempo restante; tema claro e escuro; auditoria.
+7. **Comercial:** funil, proposta com aceite online (hash, IP, data), indicação, alerta de risco de cancelamento, custo e margem por cliente.
+8. **Comunicação:** central de notificações com preferências por canal e críticos fixos; serviço separado de marketing; descadastro em um clique; provedor de e-mail com SPF, DKIM e DMARC; WhatsApp só pela API oficial.
+9. **Conformidade:** retenção, protocolo só de inserção, cofre de certificados, LGPD, exportação e expurgo; IP de cabeçalho só via proxy; localização por base local; tela de acessos recentes.
+10. **Hospedagem:** três ambientes, backup restaurado, monitoramento, deploy com volta; mudança de ambiente com ensaio e plano de volta.
+11. **Segurança:** https://github.com/guilhermeforprojeto/seguranca-com-ia no modo SaaS.
 
-Comece pela fase 0 agora.
+Comece pela fase 0.
