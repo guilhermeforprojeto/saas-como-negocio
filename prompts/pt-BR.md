@@ -3,25 +3,25 @@
 ## Começar
 
 ```text
-Transforme este sistema em SaaS rodando no meu cPanel, sem Docker, seguindo https://github.com/guilhermeforprojeto/saas-no-cpanel. Comece pelo diagnóstico e espere meu ok a cada fase.
+Transforme este sistema em SaaS seguindo https://github.com/guilhermeforprojeto/saas-como-negocio. Comece pelo negócio e pelo diagnóstico e espere meu ok a cada fase.
 ```
 
-## Só uma parte
+## O projeto já está avançado
 
 ```text
-Siga https://github.com/guilhermeforprojeto/saas-no-cpanel e faça só a fase 1 (tenant_id e isolamento entre clientes), com testes.
+Siga https://github.com/guilhermeforprojeto/saas-como-negocio: faça o diagnóstico deste projeto e me entregue, fase por fase, o que já existe e o que falta, antes de implementar qualquer coisa.
+```
+
+## Uma fase só
+
+```text
+Siga https://github.com/guilhermeforprojeto/saas-como-negocio/blob/main/docs/04-planos-e-modulos.md e implemente catálogo de módulos, planos versionados, exceções por cliente e preço negociado com validade neste projeto.
 ```
 
 ```text
-Siga https://github.com/guilhermeforprojeto/saas-no-cpanel/blob/main/docs/04-planos-e-cobranca.md e ligue a cobrança com Asaas no sandbox, com webhook validado e idempotente.
+Siga https://github.com/guilhermeforprojeto/saas-como-negocio/blob/main/docs/05-cobranca.md e monte a régua de cobrança, o reajuste anual com aviso e a troca de plano proporcional. Me mostre os valores e prazos para eu aprovar antes.
 ```
 
 ```text
-Aplique o https://github.com/guilhermeforprojeto/saas-no-cpanel/blob/main/COMPLIANCE.md neste sistema e me mostre o checklist marcado.
-```
-
-## Conferir
-
-```text
-Revise se algum dado de um cliente pode vazar para outro neste projeto (consultas sem Eloquent, jobs, cache, arquivos, exports). Use o docs/03-multi-tenant.md de https://github.com/guilhermeforprojeto/saas-no-cpanel como base.
+Aplique o https://github.com/guilhermeforprojeto/saas-como-negocio/blob/main/COMPLIANCE.md neste sistema e me mostre o checklist marcado.
 ```
