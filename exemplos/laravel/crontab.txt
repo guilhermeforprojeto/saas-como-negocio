@@ -1,5 +1,0 @@
-# cPanel → Advanced → Cron Jobs → "Once Per Minute (* * * * *)"
-# Um cron só: o resto (fila, trials, carência, expurgo, backup) está em routes/console.php.
-# Troque USUARIO e o caminho do PHP (which php no Terminal).
-
-* * * * * cd /home/USUARIO/app && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1
