@@ -39,15 +39,16 @@ Depois, no projeto: `/transformar-em-saas`.
 | 0 | [Negócio](docs/00-negocio.md) | Quem paga, modelo de cobrança, contrato, métricas, custo e margem por cliente |
 | 1 | [Diagnóstico](docs/01-diagnostico.md) | Stack, banco (versão com suporte), hospedagem, ambientes, backup |
 | 2 | [Multi-cliente](docs/02-multi-cliente.md) | `tenant_id`, filtro automático, teste de isolamento |
-| 3 | [Usuários e papéis](docs/03-usuarios-e-papeis.md) | Equipe da plataforma por área, perfis dentro de "membro", contato externo, modo suporte |
-| 4 | [Planos e módulos](docs/04-planos-e-modulos.md) | Catálogo no banco, plano versionado, exceção por cliente, preço negociado com validade, aviso em 80% |
-| 5 | [Cobrança](docs/05-cobranca.md) | Webhooks, ciclo de vida, régua, reajuste anual, troca proporcional |
+| 3 | [Usuários e papéis](docs/03-usuarios-e-papeis.md) | Equipe da plataforma por área, perfis dentro de "membro", contato externo, regras de entrada e sessão, modo suporte |
+| 4 | [Planos e módulos](docs/04-planos-e-modulos.md) | Catálogo no banco, plano versionado, exceção por cliente, preço negociado com validade, aviso em 80%, menus com "Tem interesse?", uso justo |
+| 5 | [Cobrança](docs/05-cobranca.md) | Webhooks, ciclo de vida, régua, reajuste anual, troca proporcional, Pix Automático, conciliação diária, impostos |
 | 6 | [Painel da plataforma](docs/06-painel-da-plataforma.md) | Chave de área, identidade por ambiente, selo da instalação, tema claro e escuro, auditoria |
 | 7 | [Comercial](docs/07-comercial.md) | Funil, proposta com aceite online, indicação, risco de cancelamento |
-| 8 | [Operação e comunicação](docs/08-operacao-e-comunicacao.md) | Central de notificações, serviço × marketing, SPF/DKIM/DMARC, WhatsApp oficial |
-| 9 | [Conformidade](COMPLIANCE.md) | Retenção, protocolo, certificados, LGPD, IP e acessos |
+| 8 | [Operação e comunicação](docs/08-operacao-e-comunicacao.md) | Central de notificações, serviço × marketing, SPF/DKIM/DMARC, WhatsApp oficial, seletor de empresas, suporte em escala |
+| 9 | [Conformidade](COMPLIANCE.md) | Retenção, protocolo, certificados, LGPD, IP e acessos, plano de incidente, contratos, segurança contínua, limites de fontes oficiais |
 | 10 | [Hospedagem](docs/09-hospedagem.md) | Ambientes, backup, conta compartilhada, lições do cPanel, ida para VPS |
 | 11 | Segurança | Revisão com [seguranca-com-ia](https://github.com/guilhermeforprojeto/seguranca-com-ia) |
+| 12 | [Riscos para vender em escala](docs/10-riscos-para-vender-em-escala.md) | 17 riscos, cada um com dono e data antes de acelerar as vendas |
 
 Tabelas sugeridas para tudo isso: [docs/modelo-de-dados.md](docs/modelo-de-dados.md).
 
